@@ -6,6 +6,7 @@ import fastifyCookie from '@fastify/cookie'
 import { env } from "./utils/env.ts"
 import scalarAPIReference from "@scalar/fastify-api-reference"
 import { createUserRouter } from "./routers/create-users.ts"
+import { createSessionRouter } from "./routers/create-session.ts"
 
 const server = fastify({
     logger: {
@@ -24,13 +25,19 @@ server.register(fastifySwagger, {
         info: {
             title: "Proffy API",
             version: "1.0.0"
+        },
+        components: {
+            securitySchemes: {
+                tokenHeader: { type: "apiKey", in: "header", name: "Authorization" },
+                tokenCookie: { type: "apiKey", in: "cookie", name: "token" }
+            }
         }
     },
     transform: jsonSchemaTransform
 })
 
 server.register(cors, {
-    origin: '*',
+    origin: env.WEB_ORIGIN ?? "*",
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", 'Authorization', 'X-Platform'],
     credentials: true
@@ -48,6 +55,7 @@ server.setValidatorCompiler(validatorCompiler)
 server.setSerializerCompiler(serializerCompiler)
 
 server.register(createUserRouter)
+server.register(createSessionRouter)
 
 server.listen({ port: 3333 }).then(() => {
     console.log("HTTP server is running")
